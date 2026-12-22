@@ -22,9 +22,9 @@ Use Conventional Commits scoped to the component directory:
 | :--- | :--- | :--- |
 | `infra` | `docker-compose.yml`, `docker/` | `chore(infra): add mysql grant isolation script` |
 | `docs` | `README.md`, `docs/` | `docs(contracts): define verification event schema` |
-| `core` | `core-service/` | `feat(core): add Flyway user migration and BCrypt encoder` |
-| `admin` | `admin-service/` | `feat(admin): add verification requested RabbitMQ worker` |
-| `payment` | `payment-service/` | `feat(payment): verify Razorpay webhook HMAC signature` |
+| `core` | `core_service/` | `feat(core): add Flyway user migration and BCrypt encoder` |
+| `admin` | `admin_service/` | `feat(admin): add verification requested RabbitMQ worker` |
+| `payment` | `payment_service/` | `feat(payment): verify Razorpay webhook HMAC signature` |
 | `web` | `web/` | `feat(web): implement in-memory auth context and refresh interceptor` |
 
 Commit small, verified slices (for example: migration + entity, service + unit test, controller + integration test) rather than large multi-feature commits.
@@ -37,6 +37,6 @@ Every PR requires review and approval from the other team member before merging:
 
 - [ ] Linked to an open GitHub Issue (`Closes #<id>`).
 - [ ] Compiles and passes existing unit/integration tests.
-- [ ] Database schema changes use Flyway (`core-service` / `payment-service`) or EF Core migrations (`admin-service`).
+- [ ] Database schema changes use Flyway (`core_service` / `payment_service`) or EF Core migrations (`admin_service`).
 - [ ] No secrets, `.env` files, or credentials included.
 - [ ] Changes affecting cross-service contracts update `docs/contracts.md` or `docs/events.md`.

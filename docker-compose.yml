@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.4
-    container_name: cdac-mysql
+    container_name: dacbook-mysql
     restart: unless-stopped
     ports:
       - "3306:3306"
@@ -11,7 +11,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
     networks:
-      - cdac-net
+      - dacbook-net
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
@@ -20,14 +20,14 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: cdac-redis
+    container_name: dacbook-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
-      - cdac-net
+      - dacbook-net
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -36,18 +36,18 @@ services:
 
   rabbitmq:
     image: rabbitmq:3.13-management
-    container_name: cdac-rabbitmq
+    container_name: dacbook-rabbitmq
     restart: unless-stopped
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-cdac}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-cdac_rabbit_pass}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-dacbook}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-dacbook_rabbit_pass}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
-      - cdac-net
+      - dacbook-net
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -55,7 +55,7 @@ services:
       retries: 5
 
 networks:
-  cdac-net:
+  dacbook-net:
     driver: bridge
 
 volumes:

@@ -2,10 +2,10 @@
 
 ## 1. Design Goals
 
-CDAC Connect is structured as a **standalone modular monolith** (`core-service`) integrated with decoupled **governance** (`admin-service`) and **payment** (`payment-service`) services via asynchronous domain events.
+dacbook is structured as a **standalone modular monolith** (`core_service`) integrated with decoupled **governance** (`admin_service`) and **payment** (`payment_service`) services via asynchronous domain events.
 
-- **Bounded Consistency:** Core user flows (registration + profile creation, referral slot claims, mentorship booking creation) execute within single-database ACID transactions inside `cdac_core`.
-- **Service Isolation:** Satellite services own dedicated schemas (`cdac_admin`, `cdac_payments`) enforced by separate MySQL user credentials and communicate exclusively through RabbitMQ JSON events.
+- **Bounded Consistency:** Core user flows (registration + profile creation, referral slot claims, mentorship booking creation) execute within single-database ACID transactions inside `dacbook_core`.
+- **Service Isolation:** Satellite services own dedicated schemas (`dacbook_admin`, `dacbook_payments`) enforced by separate MySQL user credentials and communicate exclusively through RabbitMQ JSON events.
 - **Graceful Degradation:** Auxiliary service outages never block primary student/alumni operations.
 
 ---
@@ -14,7 +14,7 @@ CDAC Connect is structured as a **standalone modular monolith** (`core-service`)
 
 ### 2.1 Identity Verification (`Java <-> RabbitMQ <-> .NET`)
 
-`core-service` supports `verification.mode = LOCAL | EVENT`. In `EVENT` mode, verification requests flow asynchronously to `admin-service`:
+`core_service` supports `verification.mode = LOCAL | EVENT`. In `EVENT` mode, verification requests flow asynchronously to `admin_service`:
 
 ```mermaid
 sequenceDiagram
@@ -22,10 +22,10 @@ sequenceDiagram
     actor Member
     participant Web as React SPA
     participant Core as Core Service (Java)
-    participant CoreDB as cdac_core
-    participant RMQ as RabbitMQ (cdac.events)
+    participant CoreDB as dacbook_core
+    participant RMQ as RabbitMQ (dacbook.events)
     participant Admin as Admin Service (.NET)
-    participant AdminDB as cdac_admin
+    participant AdminDB as dacbook_admin
     actor Reviewer as Admin (/admin/*)
 
     Member->>Web: Upload ID Proof + PRN + Cohort Details
@@ -48,7 +48,7 @@ sequenceDiagram
 
 ### 2.2 Razorpay Mentorship Payment & Reconciliation
 
-To prevent client-side price tampering without adding synchronous cross-service HTTP calls, `core-service` issues a short-lived signed booking-intent JWT containing `amountPaise`.
+To prevent client-side price tampering without adding synchronous cross-service HTTP calls, `core_service` issues a short-lived signed booking-intent JWT containing `amountPaise`.
 
 ```mermaid
 sequenceDiagram
@@ -62,7 +62,7 @@ sequenceDiagram
     Mentee->>Core: POST /api/mentorships/book (mentorId, topic)
     Core-->>Mentee: 201 Created (sessionId, bookingIntentJwt, status=AWAITING_PAYMENT)
     Mentee->>Pay: POST /api/payments/orders (bookingIntentJwt)
-    Pay->>Pay: Verify RS256 signature & aud=payment-service
+    Pay->>Pay: Verify RS256 signature & aud=payment_service
     Pay->>RZP: Create Razorpay Order (amountPaise)
     RZP-->>Pay: razorpay_order_id
     Pay-->>Mentee: Return orderId + public keyId
@@ -75,7 +75,7 @@ sequenceDiagram
     RMQ->>Core: Consume payment.completed -> Set session CONFIRMED
 ```
 
-**Missed Webhook Recovery:** A scheduled reconciliation job in `payment-service` polls orders remaining in `CREATED` past their checkout window, queries Razorpay's order-payments API, and runs the same idempotent confirmation path if payment succeeded.
+**Missed Webhook Recovery:** A scheduled reconciliation job in `payment_service` polls orders remaining in `CREATED` past their checkout window, queries Razorpay's order-payments API, and runs the same idempotent confirmation path if payment succeeded.
 
 ### 2.3 Moderation & Token Revocation
 
@@ -103,7 +103,7 @@ sequenceDiagram
 
 | Component Down | Impact | Recovery Behavior |
 | :--- | :--- | :--- |
-| `admin-service` | Admin routes unavailable; student portal unaffected | Pending verifications wait in `outbox_messages` and durable RabbitMQ queues; processed idempotently on restart. `LOCAL` fallback remains available in Core if required. |
-| `payment-service` | Mentorship checkout returns `503`; directory, posts, referrals, chat unaffected | Expired unpaid bookings transition to `EXPIRED`; late confirmations route to `REFUND_REQUIRED` for review. |
+| `admin_service` | Admin routes unavailable; student portal unaffected | Pending verifications wait in `outbox_messages` and durable RabbitMQ queues; processed idempotently on restart. `LOCAL` fallback remains available in Core if required. |
+| `payment_service` | Mentorship checkout returns `503`; directory, posts, referrals, chat unaffected | Expired unpaid bookings transition to `EXPIRED`; late confirmations route to `REFUND_REQUIRED` for review. |
 | `RabbitMQ` | Cross-service event delivery pauses | Local MySQL transactions commit normally; `outbox_messages` rows retry with backoff once broker recovers. |
 | `Redis` | Rate limiting fails open (logged) | `JwtAuthFilter` falls back to checking `users.status` in MySQL so bans remain enforced. |

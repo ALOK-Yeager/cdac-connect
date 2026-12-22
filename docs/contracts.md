@@ -1,4 +1,4 @@
-# CDAC Connect — Frozen Cross-Service Contracts (v1)
+# dacbook — Frozen Cross-Service Contracts (v1)
 
 > **Rule:** Changes to frozen v1 contracts must be **additive only** (optional fields) and reviewed via PR by both maintainers.
 
@@ -7,14 +7,14 @@
 ## 1. Shared JWT Contract (RS256)
 
 - **Signing Algorithm:** `RS256` (Core holds private key; Admin & Payment hold public key only).
-- **Issuer (`iss`):** `cdac-connect-core`
+- **Issuer (`iss`):** `dacbook-core`
 - **Access Token Expiry:** `15 minutes` (stored in React memory only — **never `localStorage`**).
-- **Refresh Token:** Opaque random token hashed (`SHA-256`) in `cdac_core.refresh_tokens`, delivered in `HttpOnly; Secure; SameSite=Strict` cookie scoped to `/api/auth`.
+- **Refresh Token:** Opaque random token hashed (`SHA-256`) in `dacbook_core.refresh_tokens`, delivered in `HttpOnly; Secure; SameSite=Strict` cookie scoped to `/api/auth`.
 
 ### Standard Auth Claims
 ```json
 {
-  "iss": "cdac-connect-core",
+  "iss": "dacbook-core",
   "sub": "42",
   "role": "VERIFIED",
   "claimedType": "ALUMNI",
@@ -30,13 +30,13 @@
 ## 2. Signed Booking-Intent Token (Payment Security)
 
 Prevents client-side price tampering (`₹0.01` attack) without cross-service HTTP calls:
-- **Issuer:** `cdac-connect-core`
-- **Audience (`aud`):** `payment-service`
+- **Issuer:** `dacbook-core`
+- **Audience (`aud`):** `payment_service`
 - **Expiry:** `5 minutes`
 ```json
 {
-  "iss": "cdac-connect-core",
-  "aud": "payment-service",
+  "iss": "dacbook-core",
+  "aud": "payment_service",
   "sub": "42",
   "sessionId": 501,
   "mentorId": 18,
@@ -61,10 +61,10 @@ Prevents client-side price tampering (`₹0.01` attack) without cross-service HT
 
 ---
 
-## 4. RabbitMQ Topology & Events (`cdac.events`)
+## 4. RabbitMQ Topology & Events (`dacbook.events`)
 
-- **Exchange:** `cdac.events` (Topic, Durable)
-- **Dead-Letter Exchange:** `cdac.dlx` (every consumer queue binds `<queue>.dlq`, `default-requeue-rejected: false`)
+- **Exchange:** `dacbook.events` (Topic, Durable)
+- **Dead-Letter Exchange:** `dacbook.dlx` (every consumer queue binds `<queue>.dlq`, `default-requeue-rejected: false`)
 - **Format:** Raw UTF-8 `camelCase` JSON (no MassTransit/framework wrappers).
 - **Idempotency Rule:** Every consumer maintains `processed_events(event_id PK)` in addition to natural unique keys.
 

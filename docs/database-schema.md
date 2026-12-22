@@ -4,7 +4,7 @@ All services enforce **Database-per-Service** isolation using a single MySQL 8.4
 
 ---
 
-## 1. Core Database (`cdac_core`)
+## 1. Core Database (`dacbook_core`)
 
 ```mermaid
 erDiagram
@@ -146,11 +146,11 @@ erDiagram
     }
 ```
 
-Supporting infrastructure tables in `cdac_core`: `refresh_tokens`, `blocks`, `outbox_messages`, `processed_events`.
+Supporting infrastructure tables in `dacbook_core`: `refresh_tokens`, `blocks`, `outbox_messages`, `processed_events`.
 
 ---
 
-## 2. Admin (`cdac_admin`) and Payment (`cdac_payments`) Databases
+## 2. Admin (`dacbook_admin`) and Payment (`dacbook_payments`) Databases
 
 ```mermaid
 erDiagram
@@ -215,4 +215,4 @@ erDiagram
     }
 ```
 
-Supporting infrastructure tables in `cdac_admin` and `cdac_payments`: `outbox_messages`, `processed_events`.
+Supporting infrastructure tables in `dacbook_admin` and `dacbook_payments`: `outbox_messages`, `processed_events`.

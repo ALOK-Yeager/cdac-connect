@@ -1,15 +1,15 @@
-# CDAC Connect — RabbitMQ Event Contracts (v1)
+# dacbook — RabbitMQ Event Contracts (v1)
 
-- **Exchange:** `cdac.events` (Topic, Durable)
-- **Dead-Letter Exchange:** `cdac.dlx` (paired with `*.dlq` queues, `default-requeue-rejected: false`)
+- **Exchange:** `dacbook.events` (Topic, Durable)
+- **Dead-Letter Exchange:** `dacbook.dlx` (paired with `*.dlq` queues, `default-requeue-rejected: false`)
 - **Wire Format:** Schema-neutral UTF-8 `camelCase` JSON (`RabbitMQ.Client` in .NET, Spring AMQP Jackson in Java).
 - **Idempotency:** Every consumer records `eventId` in `processed_events(event_id PK)` inside the same DB transaction as the state change, alongside natural unique keys.
 
 ---
 
 ## 1. `verification.requested`
-- **Producer:** `core-service` (Outbox) -> **Consumer:** `admin-service` (`admin.verification-requested`)
-- **Idempotency Key:** `requestId` (UNIQUE index on `cdac_admin.verification_cases.request_id`)
+- **Producer:** `core_service` (Outbox) -> **Consumer:** `admin_service` (`admin.verification-requested`)
+- **Idempotency Key:** `requestId` (UNIQUE index on `dacbook_admin.verification_cases.request_id`)
 
 ```json
 {
@@ -31,7 +31,7 @@
 ```
 
 ## 2. `verification.decided`
-- **Producer:** `admin-service` (Outbox) -> **Consumer:** `core-service` (`core.verification-decided`)
+- **Producer:** `admin_service` (Outbox) -> **Consumer:** `core_service` (`core.verification-decided`)
 - **Idempotency Check:** `processed_events` + `verification_requests.status == PENDING`
 
 ```json
@@ -49,7 +49,7 @@
 ```
 
 ## 3. `report.created`
-- **Producer:** `core-service` (Outbox) -> **Consumer:** `admin-service` (`admin.report-created`)
+- **Producer:** `core_service` (Outbox) -> **Consumer:** `admin_service` (`admin.report-created`)
 
 ```json
 {
@@ -71,7 +71,7 @@
 ```
 
 ## 4. `moderation.action-taken`
-- **Producer:** `admin-service` (Outbox) -> **Consumer:** `core-service` (`core.moderation-actions`)
+- **Producer:** `admin_service` (Outbox) -> **Consumer:** `core_service` (`core.moderation-actions`)
 - **`action`:** `CONTENT_REMOVED | USER_BANNED | USER_UNBANNED`
 
 ```json
@@ -89,7 +89,7 @@
 ```
 
 ## 5. `payment.completed`
-- **Producer:** `payment-service` (Outbox) -> **Consumer:** `core-service` (`core.payment-completed`)
+- **Producer:** `payment_service` (Outbox) -> **Consumer:** `core_service` (`core.payment-completed`)
 
 ```json
 {
@@ -106,7 +106,7 @@
 ```
 
 ## 6. `notification.requested` *(Room Left Open — Optional P2 Python FastAPI)*
-- **Producers:** `core-service` / `admin-service` / `payment-service` -> **Consumer:** `notification-service` (`notification.requests`)
+- **Producers:** `core_service` / `admin_service` / `payment_service` -> **Consumer:** `notification-service` (`notification.requests`)
 
 ```json
 {
@@ -115,7 +115,7 @@
   "recipientId": 42,
   "type": "VERIFICATION_DECIDED",
   "title": "Verification Approved",
-  "body": "Welcome to CDAC Connect!",
+  "body": "Welcome to dacbook!",
   "channel": "IN_APP"
 }
 ```

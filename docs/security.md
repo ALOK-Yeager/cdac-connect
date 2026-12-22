@@ -4,9 +4,9 @@
 
 | Control | Implementation |
 | :--- | :--- |
-| **Token Signing** | `RS256` asymmetric signing. Only `core-service` holds the private key; `admin-service` and `payment-service` verify using the public key only. |
+| **Token Signing** | `RS256` asymmetric signing. Only `core_service` holds the private key; `admin_service` and `payment_service` verify using the public key only. |
 | **Token Storage** | Short-lived access token (`15m`) kept in React state/memory; never persisted to `localStorage`. |
-| **Refresh Rotation** | Opaque refresh token stored as a `SHA-256` hash in `cdac_core.refresh_tokens`, delivered in an `HttpOnly; Secure; SameSite=Strict` cookie scoped to `/api/auth`. |
+| **Refresh Rotation** | Opaque refresh token stored as a `SHA-256` hash in `dacbook_core.refresh_tokens`, delivered in an `HttpOnly; Secure; SameSite=Strict` cookie scoped to `/api/auth`. |
 | **Password Hashing** | BCrypt (work factor `11`); login returns an identical `401` error for unknown emails and incorrect passwords to prevent account enumeration. |
 | **Ban Revocation** | Bans update `users.status = BANNED` and populate Redis `banned:{userId}`. `JwtAuthFilter` and WebSocket `CONNECT` reject banned IDs immediately, falling back to MySQL if Redis misses. |
 
@@ -29,6 +29,6 @@
 
 | Vector | Mitigation |
 | :--- | :--- |
-| **Payment Price Tampering** | `payment-service` accepts only `core-service`-signed booking-intent JWTs (`aud=payment-service`, `5m` expiry), never client-supplied prices. |
+| **Payment Price Tampering** | `payment_service` accepts only `core_service`-signed booking-intent JWTs (`aud=payment_service`, `5m` expiry), never client-supplied prices. |
 | **Webhook Spoofing & Replay** | Validates `X-Razorpay-Signature` against raw request bytes using constant-time `MessageDigest.isEqual`, enforces a `UNIQUE` index on `razorpay_payment_id`, and reconciles missed webhooks via scheduled polling. |
-| **Dual-Write & Replay** | Transactional outbox (`outbox_messages`) + consumer `processed_events` table + dead-letter queues (`cdac.dlx`). |
+| **Dual-Write & Replay** | Transactional outbox (`outbox_messages`) + consumer `processed_events` table + dead-letter queues (`dacbook.dlx`). |
